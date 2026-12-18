@@ -54,7 +54,8 @@ export async function exportMonthlyTimesheetExcel(
   // Fetch optional company logo once
   let logoImageId: number | null = null;
   try {
-    const res = await fetch('/logo.png');
+    // const res = await fetch('/logo.png');
+    const res = await fetch( '${import.meta.env.BASE_URL}logo.png' );
     if (res.ok && res.headers.get('content-type')?.includes('image')) {
       const buffer = await res.arrayBuffer();
       logoImageId = wb.addImage({ buffer, extension: 'png' });
