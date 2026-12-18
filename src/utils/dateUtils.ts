@@ -39,10 +39,16 @@ export function getMonthlyEstimatedHours(year: number, month: number): number {
 export interface SunThuWeek {
   index: number;
   label: string;
-  days: { dateStr: string; dayNum: number; dayName: string; inMonth: boolean }[];
+  days: {
+    dateStr: string;
+    dayNum: number;
+    dayName: string;
+    inMonth: boolean;
+    isWeekend: boolean;
+  }[];
 }
 
-/** Build all Sun–Thu workweeks that overlap the selected month */
+/** Build all Sun–Sat weeks that overlap the selected month */
 export function getSunThuWeeksInMonth(year: number, month: number): SunThuWeek[] {
   const firstDay = new Date(year, month - 1, 1);
   const lastDay = new Date(year, month - 1, getDaysInMonth(year, month));
@@ -56,22 +62,24 @@ export function getSunThuWeeksInMonth(year: number, month: number): SunThuWeek[]
 
   while (cursor <= lastDay) {
     const days: SunThuWeek['days'] = [];
-    let hasMonthWorkingDay = false;
+    let hasMonthDay = false;
 
-    for (let offset = 0; offset < 5; offset++) {
+    for (let offset = 0; offset < 7; offset++) {
       const d = new Date(cursor);
       d.setDate(cursor.getDate() + offset);
       const inMonth = d.getFullYear() === year && d.getMonth() === month - 1;
-      if (inMonth) hasMonthWorkingDay = true;
+      const dow = d.getDay();
+      if (inMonth) hasMonthDay = true;
       days.push({
         dateStr: toISODate(d),
         dayNum: d.getDate(),
-        dayName: DAY_SHORT[d.getDay()],
+        dayName: DAY_SHORT[dow],
         inMonth,
+        isWeekend: dow === 5 || dow === 6,
       });
     }
 
-    if (hasMonthWorkingDay) {
+    if (hasMonthDay) {
       const validDays = days.filter((d) => d.inMonth);
       const startLabel = `${MONTH_NAMES[month - 1].slice(0, 3)} ${String(validDays[0].dayNum).padStart(2, '0')}`;
       const endLabel = `${MONTH_NAMES[month - 1].slice(0, 3)} ${String(validDays[validDays.length - 1].dayNum).padStart(2, '0')}`;

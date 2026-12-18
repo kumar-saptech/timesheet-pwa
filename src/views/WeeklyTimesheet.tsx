@@ -234,7 +234,7 @@ export const WeeklyTimesheet: React.FC<Props> = ({ year, month }) => {
 
       {/* Editable Grid */}
       <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
-        <table className="w-full text-sm border-collapse min-w-205">
+        <table className="w-full text-sm border-collapse min-w-245">
           <thead>
             <tr className="bg-slate-100 text-slate-700 border-b border-slate-200">
               <th className="p-2.5 text-left w-44">Ticket No.</th>
@@ -243,7 +243,13 @@ export const WeeklyTimesheet: React.FC<Props> = ({ year, month }) => {
               {activeWeek?.days.map((d) => (
                 <th
                   key={d.dateStr}
-                  className={`p-2.5 text-center w-20 ${!d.inMonth ? 'bg-slate-200 text-slate-400' : ''}`}
+                  className={`p-2.5 text-center w-20 ${
+                    !d.inMonth 
+                    ? 'bg-slate-200 text-slate-400' 
+                    : d.isWeekend 
+                    ? 'bg-amber-50 text-amber-800'
+                    : ''
+                  }`}
                 >
                   <div>{d.dayName}</div>
                   <div className="text-xs font-normal">{String(d.dayNum).padStart(2, '0')}</div>
@@ -297,7 +303,13 @@ export const WeeklyTimesheet: React.FC<Props> = ({ year, month }) => {
                     )}
                   </td>
                   {activeWeek?.days.map((d) => (
-                    <td key={d.dateStr} className={`p-2 ${!d.inMonth ? 'bg-slate-100' : ''}`}>
+                    <td key={d.dateStr} className={`p-2 ${
+                      !d.inMonth 
+                        ? 'bg-slate-100' 
+                        : d.isWeekend
+                        ? 'bg-amber-50/40'
+                        : ''
+                        }`}>
                       <input
                         type="number"
                         step="0.5"
@@ -306,7 +318,11 @@ export const WeeklyTimesheet: React.FC<Props> = ({ year, month }) => {
                         disabled={!d.inMonth || !row.ticketId}
                         value={row.hoursByDate[d.dateStr] ?? ''}
                         onChange={(e) => handleHoursChange(rIdx, d.dateStr, e.target.value)}
-                        className="w-full text-center border border-slate-300 rounded-md py-1 text-sm disabled:bg-slate-100 disabled:text-slate-400"
+                        className={`w-full text-center border rounded-md py-1 text-sm disabled:bg-slate-100 disabled:text-slate-400 ${
+                          d.isWeekend && d.inMonth
+                            ? 'border-amber-200 bg-white focus:border-amber-400'
+                            : 'border-slate-300'
+                        }`}
                       />
                     </td>
                   ))}
