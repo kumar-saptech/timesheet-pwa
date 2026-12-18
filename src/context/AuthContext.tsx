@@ -27,8 +27,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       .from('members')
       .select('*')
       .ilike('email', email)
-      .eq('is_active', true)
-      .single();
+      .maybeSingle();
 
     if (!error && data) {
       setMember(data as Member);
@@ -45,7 +44,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
       setSession(newSession);
-      loadMemberProfile(newSession?.user?.email);
+      if (newSession?.user?.email) {
+        setLoading(true);
+        loadMemberProfile(newSession.user.email).finally(() => setLoading(false));
+      } else {
+        setMember(null);
+        setLoading(false);
+      }
     });
 
     return () => listener.subscription.unsubscribe();
